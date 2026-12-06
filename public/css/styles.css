@@ -165,6 +165,17 @@ main { padding-top: 28px; padding-bottom: 56px; }
 .results-head h1 { margin: 0; }
 .results-count { color: var(--text-muted); margin: 0; font-size: 0.9rem; }
 
+.filters {
+  display: flex; flex-wrap: wrap; align-items: end; gap: 12px;
+  margin-bottom: 18px; padding: 12px; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--surface);
+}
+.filters .field { flex: 1 1 140px; gap: 4px; }
+.filters .field label { font-size: 0.8rem; color: var(--text-muted); }
+.filters .field input, .filters .field select { padding: 0 10px; height: 38px; }
+.filters-actions { display: flex; align-items: center; gap: 12px; }
+.filters-clear { font-size: 0.9rem; }
+
 .grid {
   display: grid; gap: 18px;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

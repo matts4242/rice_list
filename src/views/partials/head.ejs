@@ -20,6 +20,12 @@
       <% if (typeof categorySlug !== 'undefined' && categorySlug) { %>
         <input type="hidden" name="category" value="<%= categorySlug %>">
       <% } %>
+      <%# A new search keeps the ordering and price range already chosen. %>
+      <% if (typeof filters !== 'undefined') { %>
+        <% if (filters.sort !== 'newest') { %><input type="hidden" name="sort" value="<%= filters.sort %>"><% } %>
+        <% if (filters.min) { %><input type="hidden" name="min" value="<%= filters.min %>"><% } %>
+        <% if (filters.max) { %><input type="hidden" name="max" value="<%= filters.max %>"><% } %>
+      <% } %>
       <button type="submit">Search</button>
     </form>
 

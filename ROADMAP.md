@@ -10,7 +10,7 @@ The core site is complete and hardened: anonymous posting with secret manage
 links, photo uploads re-encoded through sharp, FTS5 search, contact relay that
 never loses a message, report-and-auto-hide moderation, expiry and renewal,
 rate limiting, CSRF, a strict CSP, and three deploy scripts (VPS setup,
-install, self-rolling-back redeploy). 113 tests, all passing.
+install, self-rolling-back redeploy). 125 tests, all passing.
 
 What is missing falls into four groups: project hygiene (nothing runs the
 tests automatically), features buyers expect from a classifieds site
@@ -34,7 +34,8 @@ tools (categories, retention, backups).
   and `?min=` / `?max=` (whole currency units), combinable with category and
   search and preserved across pagination and category links. "Contact for
   price" listings sort last and are excluded when a price bound is set.
-  Invalid values are ignored, never a 500. Done when covered by tests.
+  Invalid values are ignored, never a 500. Done: `src/lib/browse-query.js`,
+  `tests/browse.test.js`.
 - [ ] **Location filter.** `?near=` text match against `location` (prefix,
   case-insensitive, via FTS column filter `location:` rather than `LIKE`).
 - [ ] **robots.txt, sitemap.xml, canonical and Open Graph tags.** Sitemap

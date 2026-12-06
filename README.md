@@ -34,7 +34,11 @@ searchable through a SQLite FTS5 index kept in sync by triggers. Search input
 is tokenised before it reaches FTS, so quotes, hyphens and stray operators in
 the search box can't produce a query error, and accented or dotted letters
 (café, İstanbul) match however they were typed. A search uses at most eight
-distinct terms, which keeps any one query cheap.
+distinct terms, which keeps any one query cheap. Results can be sorted by newest
+or by price either way, and narrowed to a price range; "contact for price"
+ads sort last and drop out once a range is set. The choice survives
+pagination, category links and a new search, and an unusable value in the
+URL is ignored rather than shown as an error.
 
 **Posting.** Anyone can post without registering. Each ad gets a secret
 management link — the only way to edit it, delete it, renew it, or read
@@ -77,14 +81,19 @@ likely to touch are `ADMIN_PASSWORD_HASH`, `LISTING_EXPIRY_DAYS`,
 Without SMTP the site works fine; messages are stored and shown in the
 seller's inbox rather than emailed.
 
+## Contributing
+
+`CLAUDE.md` describes the conventions the code follows, and `ROADMAP.md` what
+to build next. CI runs the tests and a dependency audit on every push.
+
 ## Tests
 
 ```bash
 npm test
 ```
 
-113 tests covering validation and formatting, the posting and editing flows,
-search, manage-token authentication, contact messaging and relay failure,
+125 tests covering validation and formatting, the posting and editing flows,
+search, sorting and price filters, manage-token authentication, contact messaging and relay failure,
 reporting and auto-hide, the moderation panel, image handling, expiry, rate
 limiting, session creation, schema migration and startup warnings. One is
 skipped on machines without IPv6.
@@ -98,7 +107,7 @@ src/
   config.js         Environment configuration with defaults
   db.js             SQLite connection, schema bootstrap, expiry sweep
   schema.sql        Tables, indexes, and the FTS5 sync triggers
-  lib/              Models and helpers (listings, messages, flags, mail, …)
+  lib/              Models and helpers (listings, browse query, messages, …)
   middleware/       Uploads, CSRF, rate limiting, admin auth
   routes/           listings.js, messages.js, admin.js
   views/            EJS templates

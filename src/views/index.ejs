@@ -6,12 +6,12 @@
     <ul class="category-list">
       <li>
         <a class="<%= categorySlug ? '' : 'is-current' %>"
-           href="/<%= search ? '?q=' + encodeURIComponent(search) : '' %>">All categories</a>
+           href="<%= browseHref({ category: null }) %>">All categories</a>
       </li>
       <% categories.forEach(function (category) { %>
         <li>
           <a class="<%= categorySlug === category.slug ? 'is-current' : '' %>"
-             href="/?category=<%= category.slug %><%= search ? '&q=' + encodeURIComponent(search) : '' %>">
+             href="<%= browseHref({ category: category.slug }) %>">
             <%= category.name %>
           </a>
         </li>
@@ -28,12 +28,39 @@
       </p>
     </div>
 
+    <form class="filters" action="/" method="get" aria-label="Sort and filter">
+      <% if (search) { %><input type="hidden" name="q" value="<%= search %>"><% } %>
+      <% if (categorySlug) { %><input type="hidden" name="category" value="<%= categorySlug %>"><% } %>
+      <div class="field">
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort">
+          <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest first</option>
+          <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: low to high</option>
+          <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: high to low</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="min">Min price</label>
+        <input id="min" name="min" inputmode="decimal" placeholder="Any" value="<%= filters.min %>">
+      </div>
+      <div class="field">
+        <label for="max">Max price</label>
+        <input id="max" name="max" inputmode="decimal" placeholder="Any" value="<%= filters.max %>">
+      </div>
+      <div class="filters-actions">
+        <button class="btn btn-ghost" type="submit">Apply</button>
+        <% if (filters.sort !== 'newest' || filters.min || filters.max) { %>
+          <a class="filters-clear" href="<%= browseHref({ sort: 'newest', min: '', max: '' }) %>">Clear</a>
+        <% } %>
+      </div>
+    </form>
+
     <% if (listings.length === 0) { %>
       <div class="empty">
         <p class="empty-title">Nothing here yet.</p>
         <p>
-          <% if (search) { %>
-            No listings matched that search. Try fewer words, or
+          <% if (search || filters.min || filters.max) { %>
+            No listings matched. Try fewer words or a wider price range, or
             <a href="/">browse everything</a>.
           <% } else { %>
             Be the first — <a href="/post">post an ad</a>.
@@ -49,22 +76,12 @@
 
       <% if (pageCount > 1) { %>
         <nav class="pagination" aria-label="Pagination">
-          <%
-            const pageLink = function (n) {
-              const params = new URLSearchParams();
-              if (search) params.set('q', search);
-              if (categorySlug) params.set('category', categorySlug);
-              if (n > 1) params.set('page', n);
-              const qs = params.toString();
-              return qs ? '/?' + qs : '/';
-            };
-          %>
           <% if (page > 1) { %>
-            <a class="btn btn-ghost" href="<%= pageLink(page - 1) %>">← Previous</a>
+            <a class="btn btn-ghost" href="<%= browseHref({ page: page - 1 }) %>">← Previous</a>
           <% } %>
           <span class="pagination-status">Page <%= page %> of <%= pageCount %></span>
           <% if (page < pageCount) { %>
-            <a class="btn btn-ghost" href="<%= pageLink(page + 1) %>">Next →</a>
+            <a class="btn btn-ghost" href="<%= browseHref({ page: page + 1 }) %>">Next →</a>
           <% } %>
         </nav>
       <% } %>
