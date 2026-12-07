@@ -98,10 +98,10 @@ npm test
 ```
 
 129 tests covering validation and formatting, the posting and editing flows,
-search, sorting and price filters, manage-token authentication, contact messaging and relay failure,
-reporting and auto-hide, the moderation panel, image handling, expiry, rate
-limiting, session creation, schema migration and startup warnings. One is
-skipped on machines without IPv6.
+search, sorting and price filters, manage-token authentication, contact
+messaging and relay failure, reporting and auto-hide, the moderation panel,
+image handling, expiry, rate limiting, session creation, schema migration,
+demo mode and startup warnings. One is skipped on machines without IPv6.
 
 ## Layout
 
