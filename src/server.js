@@ -17,6 +17,13 @@ function isLoopback(address) {
   return net.isIPv4(v4) && v4.startsWith('127.');
 }
 
+const { seedSampleListings } = require('./lib/samples');
+
+if (config.seedSampleListings) {
+  const created = seedSampleListings();
+  if (created) console.log(`Database was empty: loaded ${created.length} sample listings.`);
+}
+
 const app = createApp();
 
 const server = app.listen(config.port, config.host, () => {

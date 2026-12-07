@@ -9,6 +9,9 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+<% if (site.notice) { %>
+  <div class="site-notice" role="note"><div class="wrap"><%= site.notice %></div></div>
+<% } %>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="/"><span class="brand-mark">🍚</span> <%= site.name %></a>

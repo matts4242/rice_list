@@ -81,6 +81,11 @@ likely to touch are `ADMIN_PASSWORD_HASH`, `LISTING_EXPIRY_DAYS`,
 Without SMTP the site works fine; messages are stored and shown in the
 seller's inbox rather than emailed.
 
+For a public demo, `SITE_NOTICE` puts a line at the top of every page ("This
+is a demo: listings may be deleted at any time"), and `SEED_SAMPLE_LISTINGS=1`
+loads the sample listings at startup whenever the database is empty, which
+helps on hosts where there is no shell to run `npm run seed` from.
+
 ## Contributing
 
 `CLAUDE.md` describes the conventions the code follows, and `ROADMAP.md` what
@@ -92,7 +97,7 @@ to build next. CI runs the tests and a dependency audit on every push.
 npm test
 ```
 
-125 tests covering validation and formatting, the posting and editing flows,
+129 tests covering validation and formatting, the posting and editing flows,
 search, sorting and price filters, manage-token authentication, contact messaging and relay failure,
 reporting and auto-hide, the moderation panel, image handling, expiry, rate
 limiting, session creation, schema migration and startup warnings. One is

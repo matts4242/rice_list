@@ -49,6 +49,11 @@ module.exports = {
   host: process.env.HOST || '0.0.0.0',
   siteName: process.env.SITE_NAME || 'Rice List',
   siteUrl: (process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
+  // A line shown at the top of every page, e.g. to mark a public demo.
+  siteNotice: (process.env.SITE_NOTICE || '').trim(),
+  // Load the sample listings at startup when the database is empty. For demo
+  // sites on hosts with no shell to run `npm run seed` from.
+  seedSampleListings: bool(process.env.SEED_SAMPLE_LISTINGS, false),
   databasePath: process.env.DATABASE_PATH
     ? path.resolve(rootDir, process.env.DATABASE_PATH)
     : path.join(dataDir, 'rice-list.db'),

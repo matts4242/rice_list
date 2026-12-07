@@ -132,6 +132,11 @@ main { padding-top: 28px; padding-bottom: 56px; }
 
 /* Flash + badges ---------------------------------------------------------- */
 
+.site-notice {
+  background: var(--warning-soft); border-bottom: 1px solid var(--warning-border);
+  padding: 8px 0; font-size: 0.9rem; text-align: center;
+}
+
 .flash {
   border-radius: var(--radius); padding: 12px 16px; margin-bottom: 20px;
   border: 1px solid var(--border); background: var(--surface);
