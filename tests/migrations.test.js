@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { useTempEnvironment } = require('./helpers');
 useTempEnvironment('migrations');
 
-const Database = require('better-sqlite3');
+const { DatabaseSync } = require('node:sqlite');
 
 // A flags table as databases created before reporter keys have it. schema.sql
 // uses CREATE TABLE IF NOT EXISTS, so on its own it would leave this as is.
@@ -22,7 +22,7 @@ const LEGACY_FLAGS = `
   INSERT INTO flags (listing_id, reason, note) VALUES (1, 'spam', 'from before');
 `;
 
-const legacy = new Database(process.env.DATABASE_PATH);
+const legacy = new DatabaseSync(process.env.DATABASE_PATH);
 legacy.exec(LEGACY_FLAGS);
 legacy.close();
 

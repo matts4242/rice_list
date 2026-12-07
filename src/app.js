@@ -36,7 +36,7 @@ class SqliteStore extends BaseSqliteStore {
  */
 function applyFallbackLocals(res) {
   const locals = res.locals;
-  if (!locals.site) locals.site = { name: config.siteName, url: config.siteUrl };
+  if (!locals.site) locals.site = { name: config.siteName, url: config.siteUrl, notice: config.siteNotice };
   if (!locals.categories) locals.categories = [];
   if (!locals.flagReasons) locals.flagReasons = flagsModel.REASONS;
   if (locals.isAdmin === undefined) locals.isAdmin = false;
@@ -144,7 +144,7 @@ function createApp() {
   });
 
   app.use((req, res, next) => {
-    res.locals.site = { name: config.siteName, url: config.siteUrl };
+    res.locals.site = { name: config.siteName, url: config.siteUrl, notice: config.siteNotice };
     res.locals.categories = listingsModel.allCategories();
     res.locals.flagReasons = flagsModel.REASONS;
     res.locals.isAdmin = Boolean(req.session?.isAdmin);

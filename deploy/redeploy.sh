@@ -285,15 +285,15 @@ if [ "$SKIP_BACKUP" = "no" ]; then
   install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 0750 "$BACKUP_DIR"
   BACKUP_FILE="${BACKUP_DIR}/rice-list-$(date +%Y%m%d-%H%M%S).db"
 
-  # SQLite's own backup API rather than a file copy: the database runs in WAL
-  # mode, so a copy taken while the service is writing can be torn.
-  if run_as_service node -e '
-      const Database = require(process.argv[1] + "/node_modules/better-sqlite3");
-      const source = new Database(process.argv[2], { readonly: true });
-      source.backup(process.argv[3])
-        .then(() => process.exit(0))
-        .catch((error) => { console.error(error.message); process.exit(1); });
-    ' "$APP_DIR" "$DB_PATH" "$BACKUP_FILE"; then
+  # VACUUM INTO rather than a file copy: the database runs in WAL mode, so a
+  # copy taken while the service is writing can be torn, while VACUUM INTO
+  # writes one consistent snapshot. node:sqlite ships with Node, so this needs
+  # nothing from the checkout being replaced.
+  if run_as_service node --no-warnings -e '
+      const { DatabaseSync } = require("node:sqlite");
+      const source = new DatabaseSync(process.argv[1], { readOnly: true });
+      source.prepare("VACUUM INTO ?").run(process.argv[2]);
+    ' "$DB_PATH" "$BACKUP_FILE"; then
     ok "Saved $(du -h "$BACKUP_FILE" | cut -f1) to ${BACKUP_FILE}"
   else
     die "the database backup failed, so nothing was changed.

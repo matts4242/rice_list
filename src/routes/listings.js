@@ -9,6 +9,7 @@ const messages = require('../lib/messages');
 const mailer = require('../lib/mailer');
 const { expireStaleListings } = require('../db');
 const { validateListing } = require('../lib/validate');
+const { parseBrowseQuery, browseHref } = require('../lib/browse-query');
 const { upload, processImages, deleteImages, thumbFor } = require('../middleware/upload');
 const { verifyCsrf } = require('../middleware/csrf');
 const { postLimiter, editLimiter } = require('../middleware/rate-limit');
@@ -63,23 +64,13 @@ function handleUpload(req, res, next) {
 
 const UNREADABLE_IMAGE = 'One of those images could not be read. Try a different file.';
 
-function pageNumber(raw) {
-  const page = Number.parseInt(raw, 10);
-  return Number.isFinite(page) && page > 0 ? page : 1;
-}
-
 router.get('/', (req, res) => {
   expireStaleListings();
 
-  // Trimmed to what toFtsQuery will consider, so the box shows what was searched.
-  const search =
-    typeof req.query.q === 'string' ? req.query.q.trim().slice(0, listings.MAX_SEARCH_LENGTH) : '';
-  const categorySlug =
-    typeof req.query.category === 'string' && req.query.category
-      ? req.query.category
-      : null;
+  const filters = parseBrowseQuery(req.query);
+  const category = filters.category ? listings.categoryBySlug(filters.category) : null;
 
-  if (categorySlug && !listings.categoryBySlug(categorySlug)) {
+  if (filters.category && !category) {
     res.status(404).render('error', {
       title: 'Unknown category',
       status: 404,
@@ -89,17 +80,20 @@ router.get('/', (req, res) => {
   }
 
   const result = listings.browse({
-    categorySlug,
-    search,
-    page: pageNumber(req.query.page),
+    categorySlug: filters.category,
+    search: filters.q,
+    page: filters.page,
+    sort: filters.sort,
+    minCents: filters.minCents,
+    maxCents: filters.maxCents,
   });
 
   res.render('index', {
-    title: categorySlug
-      ? listings.categoryBySlug(categorySlug).name
-      : 'Latest listings',
-    search,
-    categorySlug,
+    title: category ? category.name : 'Latest listings',
+    search: filters.q,
+    categorySlug: filters.category,
+    filters,
+    browseHref: (overrides) => browseHref(filters, overrides),
     thumbFor,
     ...result,
   });

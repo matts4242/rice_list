@@ -88,18 +88,49 @@ function toFtsQuery(search) {
   }).join(' AND ');
 }
 
+// Browse orderings. The SQL is chosen from this table, never built from the
+// request, so the key is the only thing a client controls. "Contact for price"
+// (NULL) sorts after every priced ad in both directions: it is not cheap, and
+// it is not expensive.
+const SORTS = {
+  newest: 'l.created_at DESC, l.id DESC',
+  price_asc: 'l.price_cents IS NULL, l.price_cents ASC, l.created_at DESC, l.id DESC',
+  price_desc: 'l.price_cents IS NULL, l.price_cents DESC, l.created_at DESC, l.id DESC',
+};
+const DEFAULT_SORT = 'newest';
+
 /**
- * Browse listings with optional category filter and full-text search.
- * Only ever returns active listings — moderation and expiry are enforced here
- * rather than in each caller.
+ * Browse listings with optional category filter, full-text search, price
+ * bounds (inclusive, in cents) and ordering. Only ever returns active
+ * listings — moderation and expiry are enforced here rather than in each
+ * caller. A price bound leaves out "contact for price" ads, whose price
+ * cannot be said to fall inside it.
  */
-function browse({ categorySlug = null, search = '', page = 1, perPage = config.listings.perPage } = {}) {
+function browse({
+  categorySlug = null,
+  search = '',
+  page = 1,
+  perPage = config.listings.perPage,
+  sort = DEFAULT_SORT,
+  minCents = null,
+  maxCents = null,
+} = {}) {
   const where = [IS_LIVE];
   const params = {};
 
   if (categorySlug) {
     where.push('c.slug = @categorySlug');
     params.categorySlug = categorySlug;
+  }
+
+  if (minCents !== null || maxCents !== null) where.push('l.price_cents IS NOT NULL');
+  if (minCents !== null) {
+    where.push('l.price_cents >= @minCents');
+    params.minCents = minCents;
+  }
+  if (maxCents !== null) {
+    where.push('l.price_cents <= @maxCents');
+    params.maxCents = maxCents;
   }
 
   const ftsQuery = search ? toFtsQuery(search) : null;
@@ -125,7 +156,7 @@ function browse({ categorySlug = null, search = '', page = 1, perPage = config.l
       `SELECT ${LISTING_COLUMNS}
          FROM listings l JOIN categories c ON c.id = l.category_id
         WHERE ${whereSql}
-        ORDER BY l.created_at DESC, l.id DESC
+        ORDER BY ${SORTS[sort] || SORTS[DEFAULT_SORT]}
         LIMIT @limit OFFSET @offset`
     )
     .all({ ...params, limit: perPage, offset: (currentPage - 1) * perPage });
@@ -351,6 +382,8 @@ function imagesFor(listingId) {
 }
 
 module.exports = {
+  SORTS,
+  DEFAULT_SORT,
   allCategories,
   categoryBySlug,
   browse,

@@ -6,7 +6,7 @@
   "type": "commonjs",
   "main": "src/server.js",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "scripts": {
     "start": "node src/server.js",
@@ -15,16 +15,15 @@
     "test": "node --test"
   },
   "dependencies": {
-    "better-sqlite3": "^11.5.0",
     "better-sqlite3-session-store": "^0.1.0",
     "dotenv": "^16.4.5",
     "ejs": "^3.1.10",
-    "express": "^4.21.1",
+    "express": "^4.22.3",
     "express-rate-limit": "^7.4.1",
     "express-session": "^1.18.1",
     "helmet": "^8.0.0",
-    "multer": "^2.4.0",
-    "nodemailer": "^10.1.2",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.4",
     "sharp": "^0.35.4"
   },
   "devDependencies": {

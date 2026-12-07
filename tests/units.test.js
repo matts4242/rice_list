@@ -161,3 +161,35 @@ test('search terms keep their accents and dotted capitals intact', () => {
   assert.equal(toFtsQuery('naïve'), '"naïve"*', 'decomposed input is composed');
   assert.equal(toFtsQuery('bike ́'), '"bike"*', 'a stray mark is not a term');
 });
+
+// The SQLite wrapper stands in for better-sqlite3's transaction(): commit on
+// return, roll back on throw, and savepoints when nested.
+test('transaction() commits, rolls back, and nests with savepoints', () => {
+  const { Database } = require('../src/sqlite');
+  const db = new Database(':memory:');
+  db.exec('CREATE TABLE t (v INTEGER)');
+  const insert = db.prepare('INSERT INTO t (v) VALUES (@v)');
+  const values = () => db.prepare('SELECT v FROM t ORDER BY v').all().map((row) => row.v);
+
+  db.transaction((v) => insert.run({ v }))(1);
+  assert.deepEqual(values(), [1]);
+
+  assert.throws(() => db.transaction(() => {
+    insert.run({ v: 2 });
+    throw new Error('boom');
+  })(), /boom/);
+  assert.deepEqual(values(), [1], 'a throw rolls the whole transaction back');
+
+  const inner = db.transaction(() => {
+    insert.run({ v: 3 });
+    throw new Error('inner');
+  });
+  db.transaction(() => {
+    insert.run({ v: 4 });
+    assert.throws(inner, /inner/);
+  })();
+  assert.deepEqual(values(), [1, 4], 'a caught inner failure undoes only the inner work');
+
+  assert.equal(db.pragma('table_info(t)')[0].name, 'v');
+  db.close();
+});
