@@ -193,3 +193,13 @@ test('transaction() commits, rolls back, and nests with savepoints', () => {
   assert.equal(db.pragma('table_info(t)')[0].name, 'v');
   db.close();
 });
+
+test('a server on a Unix socket has no network address to warn about', () => {
+  const { reachableAddress, isLoopback } = require('../src/lib/listen-address');
+  assert.equal(reachableAddress('/tmp/lsnode.sock'), null);
+  assert.equal(reachableAddress(null), null);
+  assert.equal(reachableAddress({ address: '0.0.0.0', family: 'IPv4', port: 3000 }), '0.0.0.0');
+  assert.equal(isLoopback('127.0.0.1'), true);
+  assert.equal(isLoopback('::ffff:127.0.0.2'), true);
+  assert.equal(isLoopback('0.0.0.0'), false);
+});

@@ -98,7 +98,7 @@ to build next. CI runs the tests and a dependency audit on every push.
 npm test
 ```
 
-130 tests covering validation and formatting, the posting and editing flows,
+131 tests covering validation and formatting, the posting and editing flows,
 search, sorting and price filters, manage-token authentication, contact
 messaging and relay failure, reporting and auto-hide, the moderation panel,
 image handling, expiry, rate limiting, session creation, schema migration,

@@ -1,21 +1,9 @@
 'use strict';
 
-const net = require('node:net');
 const config = require('./config');
 const { createApp } = require('./app');
 const { expireStaleListings } = require('./db');
-
-/**
- * Loopback is 127.0.0.0/8 and ::1, plus 127.x written as an IPv4-mapped IPv6
- * address. Everything else, the wildcards 0.0.0.0 and :: included, can be
- * reached from other machines.
- */
-function isLoopback(address) {
-  const lower = address.toLowerCase();
-  if (lower === '::1') return true;
-  const v4 = lower.startsWith('::ffff:') ? lower.slice('::ffff:'.length) : lower;
-  return net.isIPv4(v4) && v4.startsWith('127.');
-}
+const { reachableAddress, isLoopback } = require('./lib/listen-address');
 
 const { seedSampleListings } = require('./lib/samples');
 
@@ -34,8 +22,8 @@ const server = app.listen(config.port, config.host, () => {
   }
   // Judge the address actually bound, not the HOST string: '::', a public
   // address, or a hostname that resolves to one is as exposed as 0.0.0.0.
-  const bound = server.address().address;
-  if (config.trustProxy && !isLoopback(bound)) {
+  const bound = reachableAddress(server.address());
+  if (config.trustProxy && bound !== null && !isLoopback(bound)) {
     console.warn(
       `TRUST_PROXY is on but this process is listening on ${bound}, which ` +
         'is not loopback. Anything that reaches this port without going ' +
