@@ -6,7 +6,8 @@ you without your email address ever appearing on the page.
 
 Built with Node, Express, EJS and SQLite. There is no build step and no
 external service to sign up for: `npm install && npm start` gives you a
-working site.
+working site. It needs Node 22.13 or later, whose built-in `node:sqlite` is
+the database driver, so there is no native database module to compile.
 
 ## Quick start
 
@@ -97,7 +98,7 @@ to build next. CI runs the tests and a dependency audit on every push.
 npm test
 ```
 
-129 tests covering validation and formatting, the posting and editing flows,
+130 tests covering validation and formatting, the posting and editing flows,
 search, sorting and price filters, manage-token authentication, contact
 messaging and relay failure, reporting and auto-hide, the moderation panel,
 image handling, expiry, rate limiting, session creation, schema migration,
@@ -111,6 +112,7 @@ src/
   server.js         Entry point
   config.js         Environment configuration with defaults
   db.js             SQLite connection, schema bootstrap, expiry sweep
+  sqlite.js         Small wrapper over node:sqlite (transactions, pragmas)
   schema.sql        Tables, indexes, and the FTS5 sync triggers
   lib/              Models and helpers (listings, browse query, messages, …)
   middleware/       Uploads, CSRF, rate limiting, admin auth
@@ -201,7 +203,7 @@ in the checkout's git config as `ricelist.branch`); deploying a branch with
 the next plain run going back to the branch. On an install updated by an older
 version of this script, the first plain run asks for `--ref <branch>` once.
 
-It backs up the database first (through SQLite's backup API, so a WAL-mode
+It backs up the database first (with SQLite's `VACUUM INTO`, so a WAL-mode
 database is captured consistently), and stops before changing anything if the
 database is not where `.env` says. It then checks out the new revision,
 reinstalls, restarts, and checks the result: `/health` and the front page must

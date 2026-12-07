@@ -9,7 +9,7 @@ Instructions for anyone — person or agent — continuing development. Read
   producing a working site with zero configuration. Optional features (mail,
   moderation) degrade gracefully when unconfigured, and new ones must too.
 - **Few dependencies.** Prefer the platform and the existing stack (Express,
-  EJS, better-sqlite3, sharp). Add a package only when writing it ourselves
+  EJS, node:sqlite via `src/sqlite.js`, sharp). Add a package only when writing it ourselves
   would be worse; say why in the commit message.
 - **Progressive enhancement.** Every page and form works without JavaScript.
   Scripts in `public/js` only improve what already works.
@@ -20,7 +20,7 @@ Instructions for anyone — person or agent — continuing development. Read
 
 ## Code conventions
 
-- CommonJS, `'use strict'`, Node ≥ 20. No TypeScript, no transpiling.
+- CommonJS, `'use strict'`, Node ≥ 22.13 (for the built-in `node:sqlite`). No TypeScript, no transpiling.
 - Models and queries live in `src/lib/`, request handling in `src/routes/`,
   cross-cutting concerns in `src/middleware/`. Routes stay thin.
 - SQL uses prepared statements with named (`@name`) or positional parameters.

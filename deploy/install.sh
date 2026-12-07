@@ -26,7 +26,7 @@ SERVICE_USER="ricelist"
 SERVICE_NAME="ricelist"
 PORT="3000"
 SITE_NAME="Rice List"
-NODE_MAJOR_MIN="20"     # package.json requires >= 20
+NODE_MAJOR_MIN="22"     # package.json requires >= 22.13 (node:sqlite)
 NODE_MAJOR_INSTALL="22" # what we pull from NodeSource if the distro is older
 LETSENCRYPT_DIR="/etc/letsencrypt"
 BACKUP_DIR="/var/backups/ricelist"  # shared with deploy/redeploy.sh
@@ -538,8 +538,8 @@ POLICY
   fi
 fi
 
-# build-essential and python3 are only needed if a native module (better-sqlite3,
-# sharp) has no prebuilt binary for this platform and has to compile.
+# build-essential and python3 are only needed if a native module (sharp) has
+# no prebuilt binary for this platform and has to compile.
 apt-get install -y -qq \
   ca-certificates curl git gnupg nginx build-essential python3 >/dev/null
 
@@ -599,7 +599,7 @@ command -v npm >/dev/null || die "npm was not installed alongside Node."
 
 # Pin the interpreter. A machine can carry more than one Node -- a system
 # package plus an nvm build, say -- and root's PATH and sudo's secure_path can
-# resolve different ones. Native modules like better-sqlite3 are compiled for
+# resolve different ones. Native modules like sharp are built for
 # the exact ABI of whichever node ran npm, so if the service then starts under
 # a different node it dies on ERR_DLOPEN_FAILED. Build and run with the same
 # binary by putting it first on the PATH for every command we run as the
